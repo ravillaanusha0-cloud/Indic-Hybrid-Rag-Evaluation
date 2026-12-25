@@ -1,0 +1,26 @@
+[
+  {
+    "id": "doc_en_1",
+    "lang": "en",
+    "title": "UPI Instant Payments",
+    "text": "Unified Payments Interface (UPI) is an instant real-time payment system developed by NPCI in India. It allows users to link multiple bank accounts in a single mobile app and transfer funds 24x7."
+  },
+  {
+    "id": "doc_te_1",
+    "lang": "te",
+    "title": "UPI తక్షణ చెల్లింపులు",
+    "text": "యూనిఫైడ్ పేమెంట్స్ ఇంటర్‌ఫేస్ (UPI) అనేది NPCI అభివృద్ధి చేసిన తక్షణ చెల్లింపు వ్యవస్థ. దీని ద్వారా 24x7 బ్యాంక్ ఖాతాల మధ్య డబ్బు బదిలీ చేయవచ్చు."
+  },
+  {
+    "id": "doc_kn_1",
+    "lang": "kn",
+    "title": "UPI ತ್ವರಿತ ಪಾವತಿಗಳು",
+    "text": "ಯುನಿಫೈಡ್ ಪೇಮೆಂಟ್ಸ್ ಇಂಟರ್ಫೇಸ್ (UPI) NPCI ಅಭಿವೃದ್ಧಿಪಡಿಸಿದ ತ್ವರಿತ ಪಾವತಿ ವ್ಯವಸ್ಥೆಯಾಗಿದೆ. ಇದು 24x7 ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ನಡುವೆ ಹಣ ವರ್ಗಾವಣೆ ಮಾಡಲು ಅನುಮತಿಸುತ್ತದೆ."
+  },
+  {
+    "id": "doc_hi_1",
+    "lang": "hi",
+    "title": "UPI त्वरित भुगतान",
+    "text": "यूपीआई (UPI) एनपीसीआई द्वारा विकसित एक त्वरित भुगतान प्रणाली है। यह उपयोगकर्ताओं को 24x7 बैंक खातों के बीच पैसे ट्रांसफर करने की सुविधा देती है।"
+  }
+]
