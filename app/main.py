@@ -1,5 +1,5 @@
-import json
 
+import json
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -19,6 +19,7 @@ app = FastAPI(
     ),
     version="2.0.0",
 )
+
 
 retriever = HybridRetriever()
 
@@ -41,15 +42,15 @@ class IngestResponse(BaseModel):
 
 
 def load_default_docs():
+    """Load the built-in multilingual sample documents."""
+
     data_path = (
         Path(__file__).resolve().parent.parent
         / "data"
         / "sample_docs.json"
     )
 
-    docs = json.loads(
-        data_path.read_text(encoding="utf-8")
-    )
+    docs = json.loads(data_path.read_text(encoding="utf-8"))
 
     chunks = [
         chunk
@@ -57,7 +58,8 @@ def load_default_docs():
         for chunk in chunk_document(doc)
     ]
 
-    retriever.add(chunks)
+    # Initial index: replace any existing in-memory index.
+    retriever.index(chunks)
 
 
 load_default_docs()
@@ -83,6 +85,7 @@ def health():
 
 @app.post("/ingest", response_model=IngestResponse)
 def ingest(docs: list[DocumentIn]):
+    """Add new documents without replacing existing indexed documents."""
 
     if not docs:
         raise HTTPException(
@@ -97,7 +100,14 @@ def ingest(docs: list[DocumentIn]):
             for chunk in chunk_document(doc.model_dump())
         ]
 
-        retriever.index(chunks)
+        if not chunks:
+            raise HTTPException(
+                status_code=422,
+                detail="No valid chunks were generated.",
+            )
+
+        # Append new chunks to the existing retrieval index.
+        retriever.index(chunks, append=True)
 
         return IngestResponse(
             ingested_docs=len(docs),
@@ -113,6 +123,7 @@ def ingest(docs: list[DocumentIn]):
 
 @app.post("/query", response_model=RAGResponse)
 def query_rag(payload: QueryIn):
+    """Retrieve relevant documents and generate an extractive answer."""
 
     try:
         results = retriever.retrieve(
@@ -134,4 +145,6 @@ def query_rag(payload: QueryIn):
 
 @app.get("/evaluate")
 def evaluate():
+    """Run the built-in multilingual retrieval evaluation."""
+
     return run_evaluation(top_k=2)
