@@ -44,3 +44,4 @@ def chunk_document(
             break
 
     return chunks
+
