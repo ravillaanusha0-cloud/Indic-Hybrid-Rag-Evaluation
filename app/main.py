@@ -148,3 +148,4 @@ def evaluate():
     """Run multilingual retrieval evaluation."""
 
     return run_evaluation(top_k=2)
+
