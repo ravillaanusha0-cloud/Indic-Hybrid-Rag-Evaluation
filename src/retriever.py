@@ -60,7 +60,7 @@ class HybridRetriever:
         Build the retrieval index.
 
         append=False replaces the current index.
-        append=True adds new chunks to the existing index.
+        append=True adds new chunks to the current index.
         """
 
         incoming_chunks = list(chunks)
@@ -121,7 +121,7 @@ class HybridRetriever:
         self.indexed = True
 
     def _character_scores(self, query: str) -> np.ndarray:
-        """Calculate character n-gram cosine similarity scores."""
+        """Calculate character n-gram cosine similarity."""
 
         scores = np.zeros(len(self.chunks), dtype=float)
 
