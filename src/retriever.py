@@ -19,6 +19,8 @@ def char_ngrams(
     minimum: int = 2,
     maximum: int = 4,
 ) -> Counter:
+    """Generate character n-gram frequency counts."""
+
     cleaned = " ".join(text.casefold().split())
     padded = f" {cleaned} "
 
@@ -36,7 +38,7 @@ class HybridRetriever:
     Hybrid multilingual lexical retrieval:
     1. BM25 word-token retrieval
     2. Character n-gram TF-IDF-style cosine similarity
-    3. Reciprocal Rank Fusion
+    3. Reciprocal Rank Fusion (RRF)
     """
 
     def __init__(self, rrf_k: int = 60):
@@ -57,8 +59,8 @@ class HybridRetriever:
         """
         Build the retrieval index.
 
-        append=False: replace the existing index.
-        append=True: add new chunks to the existing index.
+        append=False replaces the current index.
+        append=True adds new chunks to the existing index.
         """
 
         incoming_chunks = list(chunks)
@@ -119,6 +121,8 @@ class HybridRetriever:
         self.indexed = True
 
     def _character_scores(self, query: str) -> np.ndarray:
+        """Calculate character n-gram cosine similarity scores."""
+
         scores = np.zeros(len(self.chunks), dtype=float)
 
         query_counts = char_ngrams(query)
@@ -154,6 +158,7 @@ class HybridRetriever:
         query: str,
         top_k: int = 3,
     ) -> list[tuple[dict[str, Any], float]]:
+        """Retrieve and rank the most relevant chunks."""
 
         query = query.strip()
 
