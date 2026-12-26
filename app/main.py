@@ -57,7 +57,7 @@ def load_default_docs():
         for chunk in chunk_document(doc)
     ]
 
-    retriever.index(chunks)
+    retriever.add(chunks)
 
 
 load_default_docs()
