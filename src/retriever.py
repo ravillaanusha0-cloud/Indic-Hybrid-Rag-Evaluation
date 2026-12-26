@@ -1,3 +1,4 @@
+
 import math
 import re
 
@@ -10,10 +11,19 @@ from rank_bm25 import BM25Okapi
 
 def tokenize(text: str) -> list[str]:
     """Unicode-aware tokenization for Indic and Latin scripts."""
-    return re.findall(r"[^\W_]+", text.casefold(), flags=re.UNICODE)
+    return re.findall(
+        r"[^\W_]+",
+        text.casefold(),
+        flags=re.UNICODE,
+    )
 
 
-def char_ngrams(text: str, minimum: int = 2, maximum: int = 4) -> Counter:
+def char_ngrams(
+    text: str,
+    minimum: int = 2,
+    maximum: int = 4,
+) -> Counter:
+    """Generate character n-gram frequencies."""
     cleaned = " ".join(text.casefold().split())
     padded = f" {cleaned} "
 
@@ -29,9 +39,12 @@ def char_ngrams(text: str, minimum: int = 2, maximum: int = 4) -> Counter:
 class HybridRetriever:
     """
     Hybrid multilingual lexical retrieval:
+
     1. BM25 word-token retrieval
     2. Character n-gram TF-IDF-style cosine similarity
     3. Reciprocal Rank Fusion
+
+    Supports both replacing and appending documents.
     """
 
     def __init__(self, rrf_k: int = 60):
@@ -45,26 +58,67 @@ class HybridRetriever:
         self.indexed = False
 
     def index(self, chunks: list[dict[str, Any]]) -> None:
-        self.chunks = list(chunks)
-        self.doc_vectors = []
-        self.bm25 = None
-        self.indexed = False
+        """
+        Replace the complete index with the supplied chunks.
+        """
+        self._build_index(list(chunks))
 
-        if not self.chunks:
+    def add(self, chunks: list[dict[str, Any]]) -> None:
+        """
+        Append new chunks without removing existing documents.
+
+        If a chunk with the same chunk_id already exists,
+        the new version replaces the old version.
+        """
+        if not chunks:
+            return
+
+        combined = list(self.chunks)
+
+        positions = {
+            chunk.get("chunk_id"): index
+            for index, chunk in enumerate(combined)
+            if chunk.get("chunk_id") is not None
+        }
+
+        for chunk in chunks:
+            chunk_id = chunk.get("chunk_id")
+
+            if chunk_id is not None and chunk_id in positions:
+                combined[positions[chunk_id]] = chunk
+            else:
+                if chunk_id is not None:
+                    positions[chunk_id] = len(combined)
+
+                combined.append(chunk)
+
+        self._build_index(combined)
+
+    def _build_index(
+        self,
+        chunks: list[dict[str, Any]],
+    ) -> None:
+        """Build BM25 and character n-gram indexes."""
+        if not chunks:
+            self.chunks = []
+            self.doc_vectors = []
+            self.bm25 = None
+            self.indexed = False
             return
 
         tokenized = [
             tokenize(chunk.get("text", ""))
-            for chunk in self.chunks
+            for chunk in chunks
         ]
 
-        self.bm25 = BM25Okapi(tokenized)
+        bm25 = BM25Okapi(tokenized)
 
         counters = [
             char_ngrams(
-                f"{chunk.get('title', '')} {chunk.get('text', '')}"
+                f"{chunk.get('title', '')} "
+                f"{chunk.get('text', '')}"
             )
-            for chunk in self.chunks
+            for chunk in chunks
         ]
 
         document_frequency = Counter()
@@ -81,6 +135,8 @@ class HybridRetriever:
             for gram, frequency in document_frequency.items()
         }
 
+        doc_vectors = []
+
         for counter in counters:
             weights = {
                 gram: (1 + math.log(count)) * idf[gram]
@@ -91,8 +147,12 @@ class HybridRetriever:
                 sum(value ** 2 for value in weights.values())
             )
 
-            self.doc_vectors.append((weights, norm or 1.0))
+            doc_vectors.append((weights, norm or 1.0))
 
+        # Update the active index after building succeeds.
+        self.chunks = chunks
+        self.bm25 = bm25
+        self.doc_vectors = doc_vectors
         self.indexed = True
 
     def _character_scores(self, query: str) -> np.ndarray:
@@ -131,6 +191,7 @@ class HybridRetriever:
         query: str,
         top_k: int = 3,
     ) -> list[tuple[dict[str, Any], float]]:
+        """Retrieve the most relevant chunks using RRF."""
 
         query = query.strip()
 
