@@ -58,7 +58,7 @@ def load_default_docs():
         for chunk in chunk_document(doc)
     ]
 
-    # Initial index: replace any existing in-memory index.
+    # Initial indexing of the four built-in documents.
     retriever.index(chunks)
 
 
@@ -85,7 +85,7 @@ def health():
 
 @app.post("/ingest", response_model=IngestResponse)
 def ingest(docs: list[DocumentIn]):
-    """Add new documents without replacing existing indexed documents."""
+    """Add documents without replacing the existing index."""
 
     if not docs:
         raise HTTPException(
@@ -106,7 +106,7 @@ def ingest(docs: list[DocumentIn]):
                 detail="No valid chunks were generated.",
             )
 
-        # Append new chunks to the existing retrieval index.
+        # Append new documents to the existing index.
         retriever.index(chunks, append=True)
 
         return IngestResponse(
@@ -123,7 +123,7 @@ def ingest(docs: list[DocumentIn]):
 
 @app.post("/query", response_model=RAGResponse)
 def query_rag(payload: QueryIn):
-    """Retrieve relevant documents and generate an extractive answer."""
+    """Retrieve relevant documents and generate an answer."""
 
     try:
         results = retriever.retrieve(
@@ -145,6 +145,6 @@ def query_rag(payload: QueryIn):
 
 @app.get("/evaluate")
 def evaluate():
-    """Run the built-in multilingual retrieval evaluation."""
+    """Run multilingual retrieval evaluation."""
 
     return run_evaluation(top_k=2)
