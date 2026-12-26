@@ -35,7 +35,9 @@ def test_telugu_query():
         json={"query": "NPCI చెల్లింపు వ్యవస్థ", "top_k": 2},
     )
     assert response.status_code == 200
-    assert len(response.json()["citations"]) > 0
+    body = response.json()
+    assert len(body["citations"]) > 0
+    assert body["citations"][0]["doc_id"] == "doc_te_1"
 
 
 def test_kannada_query():
@@ -93,6 +95,7 @@ def test_empty_retriever():
 
 def test_evaluator_metrics():
     metrics = run_evaluation(top_k=2)
+
     assert metrics["queries"] >= 4
     assert metrics["recall_at_k"] >= 0.75
     assert metrics["mrr"] > 0
