@@ -158,7 +158,7 @@ class HybridRetriever:
         query: str,
         top_k: int = 3,
     ) -> list[tuple[dict[str, Any], float]]:
-        """Retrieve and rank the most relevant chunks."""
+        """Retrieve and rank relevant chunks using RRF."""
 
         query = query.strip()
 
@@ -183,10 +183,21 @@ class HybridRetriever:
 
         character_scores = self._character_scores(query)
 
-        bm25_order = np.argsort(-bm25_scores)
-        character_order = np.argsort(-character_scores)
-
         fused_scores = {}
+
+        # Include only documents with positive BM25 scores.
+        bm25_matches = np.flatnonzero(bm25_scores > 0)
+
+        bm25_order = bm25_matches[
+            np.argsort(-bm25_scores[bm25_matches])
+        ]
+
+        # Include only documents with positive character similarity.
+        character_matches = np.flatnonzero(character_scores > 0)
+
+        character_order = character_matches[
+            np.argsort(-character_scores[character_matches])
+        ]
 
         for rank, index in enumerate(bm25_order):
             fused_scores[int(index)] = (

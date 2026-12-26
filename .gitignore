@@ -1,8 +1,25 @@
+
+# Python environments
 .venv/
 venv/
+env/
+
+# Python cache
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Logs and OS files
 *.log
 .DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/

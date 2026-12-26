@@ -100,3 +100,53 @@ def test_evaluator_metrics():
     assert metrics["recall_at_k"] >= 0.75
     assert metrics["mrr"] > 0
     assert metrics["p95_latency_ms"] >= 0
+
+
+def test_retriever_append_preserves_existing_documents():
+    retriever = HybridRetriever()
+
+    original_chunks = [
+        {
+            "id": "original_doc",
+            "doc_id": "original_doc",
+            "title": "Original Document",
+            "text": "The original document discusses banking payments.",
+            "lang": "en",
+        }
+    ]
+
+    new_chunks = [
+        {
+            "id": "new_doc",
+            "doc_id": "new_doc",
+            "title": "New Document",
+            "text": "Quantum computing uses quantum bits for computation.",
+            "lang": "en",
+        }
+    ]
+
+    retriever.index(original_chunks)
+    retriever.index(new_chunks, append=True)
+
+    assert len(retriever.chunks) == 2
+
+    document_ids = {
+        chunk["doc_id"]
+        for chunk in retriever.chunks
+    }
+
+    assert "original_doc" in document_ids
+    assert "new_doc" in document_ids
+
+    original_results = retriever.retrieve(
+        "banking payments",
+        top_k=2,
+    )
+
+    new_results = retriever.retrieve(
+        "quantum computing quantum bits",
+        top_k=2,
+    )
+
+    assert original_results[0][0]["doc_id"] == "original_doc"
+    assert new_results[0][0]["doc_id"] == "new_doc"

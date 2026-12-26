@@ -6,10 +6,10 @@ from urllib.error import HTTPError, URLError
 BASE_URL = "http://127.0.0.1:8000"
 
 queries = [
-    ("English", "NPCI payment system", "doc_en_1"),
-    ("Telugu", "NPCI చెల్లింపు వ్యవస్థ", "doc_te_1"),
-    ("Kannada", "NPCI ಪಾವತಿ ವ್ಯವಸ್ಥೆ", "doc_kn_1"),
-    ("Hindi", "NPCI भुगतान प्रणाली", "doc_hi_1"),
+    ("English", "UPI instant payments and NPCI", "doc_en_1"),
+    ("Telugu", "UPI తక్షణ చెల్లింపులు", "doc_te_1"),
+    ("Kannada", "UPI ತ್ವರಿತ ಪಾವತಿಗಳು", "doc_kn_1"),
+    ("Hindi", "UPI त्वरित भुगतान", "doc_hi_1"),
 ]
 
 
